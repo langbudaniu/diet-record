@@ -1,13 +1,15 @@
 {
-  "name": "膳食减肥打卡助手",
-  "short_name": "减肥打卡",
-  "description": "依据《中国居民膳食指南（2022）》的每日体重、饮食、运动记录与达标打卡工具",
-  "lang": "zh-CN",
+  "name": "膳食减脂打卡",
+  "short_name": "减脂打卡",
   "start_url": "./",
-  "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#ffffff",
-  "theme_color": "#1f7a5c",
-  "icons": []
+  "background_color": "#f7f9fc",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "./diet-record-icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }
