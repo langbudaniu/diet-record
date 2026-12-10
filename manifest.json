@@ -1,0 +1,13 @@
+{
+  "name": "膳食减肥打卡助手",
+  "short_name": "减肥打卡",
+  "description": "依据《中国居民膳食指南（2022）》的每日体重、饮食、运动记录与达标打卡工具",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#1f7a5c",
+  "icons": []
+}
