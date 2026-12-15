@@ -1,7 +1,7 @@
 {
   "name": "膳食减肥打卡助手",
   "short_name": "减肥打卡",
-  "description": "依据《中国居民膳食指南（2022）》的每日体重、饮食、运动记录与达标打卡工具",
+  "description": "每日体重、饮食、运动记录与达标打卡工具",
   "lang": "zh-CN",
   "start_url": "./",
   "scope": "./",
@@ -13,7 +13,8 @@
     {
       "src": "./diet-record-icon.png",
       "sizes": "128x128",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
