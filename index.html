@@ -1,419 +1,467 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f7a5c">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="减脂打卡">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
 <link rel="apple-touch-icon" href="./diet-record-icon.png">
-<link rel="manifest" href="./manifest.json">
-<title>膳食减脂打卡</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="manifest" href="manifest.json">
+<title>膳食减肥打卡助手 · 膳食指南2022版</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif}
-body{background:#f7f9fc;color:#222;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow-x:hidden;}
-.container{max-width:640px;margin:0 auto;padding:16px}
-.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px #00000010}
-h2{font-size:18px;margin-bottom:12px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
-@media(max-width:480px){
-  .row{grid-template-columns:1fr !important;}
+:root{
+  --green:#1f7a5c; --green-d:#155c45; --green-l:#eef6f2; --green-ll:#f7fbf9;
+  --ink:#232a2e; --sub:#6b7a74; --line:#dfe6e3; --bg:#f4f7f5;
+  --orange:#b0600c; --red:#c0392b; --blue:#2f6db0; --amber:#d98c00;
 }
-input,select,button{font-size:16px;padding:10px 12px;border:1px solid #ddd;border-radius:10px;max-width:100%;}
-button{background:#2563eb;color:#fff;border:none;min-height:44px;cursor:pointer}
-button.secondary{background:#eee;color:#222}
-button.danger{background:#ef4444}
-.flex{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.collapse-title{font-weight:bold;padding:10px;background:#f1f5f9;border-radius:10px;cursor:pointer;margin:8px 0}
-.collapse-content{padding:0 8px;display:none}
-.collapse-content.open{display:block}
-.item-line{display:flex;justify-content:space-between;align-items:center;padding:8px;border-bottom:#eee 1px solid;gap:8px;flex-wrap:wrap;}
-.chart-wrap{height:320px;width:100%}
-textarea{width:100%;min-height:100px;padding:10px;font-size:14px}
-.tip{color:#666;font-size:13px;margin:6px 0}
-.goal-tip{color:#c2410c;font-weight:500;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{font-family:"Noto Sans SC","Noto Sans CJK SC",-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.55;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px calc(60px + env(safe-area-inset-bottom))}
+nav{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.nav-in{max-width:1080px;margin:0 auto;padding:0 16px;display:flex;gap:4px;overflow-x:auto}
+.nav-in button{appearance:none;border:none;background:none;padding:14px 16px;font-size:14px;color:var(--sub);cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent;font-weight:500}
+.nav-in button.active{color:var(--green);border-bottom-color:var(--green);font-weight:700}
+header.hero{background:linear-gradient(135deg,#1f7a5c,#2e9c77);color:#fff;padding:26px 0 22px}
+header.hero h1{font-size:22px;font-weight:700;letter-spacing:.5px}
+header.hero p{margin-top:6px;font-size:13px;opacity:.9}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin-top:16px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.card h2{font-size:16px;color:var(--green-d);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card h2 .dot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stat .lab{font-size:12px;color:var(--sub)}
+.stat .val{font-size:22px;font-weight:700;margin-top:4px;color:var(--ink)}
+.stat .val small{font-size:12px;font-weight:500;color:var(--sub);margin-left:2px}
+.stat .delta{font-size:12px;margin-top:3px;color:var(--sub)}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+label.f{display:block;font-size:12.5px;color:var(--sub);margin-bottom:5px}
+input,select{width:100%;padding:11px 10px;border:1px solid var(--line);border-radius:8px;font-size:16px;background:#fff;color:var(--ink);font-family:inherit;min-height:44px}
+input:focus,select:focus{outline:none;border-color:var(--green)}
+.row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.row .grow{flex:1;min-width:120px}
+button.btn{appearance:none;border:none;border-radius:8px;padding:12px 16px;font-size:15px;cursor:pointer;font-weight:600;font-family:inherit;min-height:44px}
+.btn-pri{background:var(--green);color:#fff}
+.btn-pri:hover{background:var(--green-d)}
+.btn-ghost{background:var(--green-l);color:var(--green-d)}
+.btn-mini{padding:7px 12px;font-size:13px;border-radius:6px;min-height:32px}
+.btn-danger{background:#fbeae8;color:var(--red)}
+.db-mgr{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+.db-mgr .db-title{display:flex;align-items:center;gap:6px;width:100%;background:none;border:none;text-align:left;cursor:pointer;padding:0;font:inherit;font-size:13px;font-weight:600;color:var(--green-d);margin-bottom:8px;min-height:32px}
+.db-mgr .db-title .cnt{color:var(--sub);font-weight:400;font-size:12px}
+.db-mgr .db-title .arrow{margin-left:auto;font-size:12px;color:var(--sub);transition:transform .15s}
+.db-mgr:not(.collapsed) .db-title .arrow{transform:rotate(90deg)}
+.db-mgr.collapsed .db-list{display:none}
+ul.list{list-style:none;display:flex;flex-direction:column;gap:8px}
+ul.list li{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--green-ll);border:1px solid var(--line);border-radius:10px;flex-wrap:wrap}
+ul.list li .name{flex:1;min-width:140px}
+ul.list li .meta{font-size:12.5px;color:var(--sub)}
+ul.list li .kcal{font-weight:700;color:var(--green-d);min-width:72px;text-align:right}
+.empty{color:var(--sub);font-size:13px;text-align:center;padding:18px 0}
+.charts{display:grid;gap:16px}
+.chart-box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+.chart-box h3{font-size:14px;color:var(--green-d);margin-bottom:10px}
+.chart-box canvas{width:100%!important;max-height:280px}
+table.guide{width:100%;border-collapse:collapse;font-size:13px}
+table.guide th{background:var(--green);color:#fff;text-align:left;padding:8px 10px;font-weight:600}
+table.guide td{padding:9px 10px;border-bottom:.5px solid var(--line);vertical-align:top}
+table.guide tr:nth-child(even) td{background:var(--green-ll)}
+table.guide td.num{color:var(--green-d);font-weight:700;white-space:nowrap}
+.note{font-size:12.5px;color:var(--sub);margin-top:10px}
+.target-line{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.target-line .t{background:var(--green-l);border-radius:10px;padding:12px;text-align:center}
+.target-line .t .v{font-size:19px;font-weight:700;color:var(--green-d)}
+.target-line .t .l{font-size:12px;color:var(--sub);margin-top:3px}
+.hidden{display:none}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:600}
+.b-ok{background:#e7f4ec;color:#1e7a44}
+.b-no{background:#fbeae8;color:var(--red)}
+.b-wait{background:#f3f4f4;color:var(--sub)}
+.extra-goal-tip{color:#c0392b;font-weight:500;margin-top:8px;font-size:13px}
+@media(max-width:760px){
+  .wrap{padding:0 12px calc(48px + env(safe-area-inset-bottom))}
+  .cards{grid-template-columns:repeat(2,1fr);gap:10px}
+  .g2,.g3,.g4,.target-line{grid-template-columns:1fr}
+  .card{padding:14px;margin-top:12px;border-radius:10px}
+  .nav-in button{padding:13px 13px;font-size:14px}
+  .row{flex-direction:column;align-items:stretch}
+  .row .grow{min-width:0;width:100%}
+  .row>div:last-child{width:100%}
+  .row>div:last-child button{width:100%}
+  .stat .val{font-size:19px}
+  .chart-box canvas{max-height:220px}
+  table.guide{font-size:12.5px}
+  table.guide td{padding:8px 8px}
+}
+@media(max-width:380px){
+  .cards{grid-template-columns:1fr 1fr}
+  header.hero{padding:20px 0 16px}
+  header.hero h1{font-size:19px}
+}
 </style>
 </head>
 <body>
-<div class="container">
-  <div class="card">
-    <h2>基础信息 & 减脂目标</h2>
-    <div class="row">
-      <input id="height" placeholder="身高 cm" type="number">
-      <input id="startWeight" placeholder="起始体重 kg" type="number">
-    </div>
-    <div class="row">
-      <input id="targetWeight" placeholder="目标体重 kg" type="number">
-      <input id="targetDays" placeholder="目标天数" type="number">
-    </div>
-    <button onclick="calcGoal()">计算目标热量（保存本次目标快照）</button>
-    <div id="goalResult" class="tip"></div>
-    <div id="extraSportTip" class="tip goal-tip"></div>
+<header class="hero">
+  <div class="wrap">
+    <h1>膳食减肥打卡助手</h1>
+    <p>依据《中国居民膳食指南（2022）》设计 · 记录体重 / 饮食 / 运动，自动生成曲线与达标判断 · 数据保存在本机浏览器</p>
   </div>
-
-  <div class="card">
-    <h2>今日打卡</h2>
-    <div class="row">
-      <input id="todayWeight" placeholder="今日体重 kg" type="number" step="0.1">
-      <input id="todayDate" type="date">
-    </div>
-    <div class="flex">
-      <select id="foodSel"></select>
-      <input id="foodWeight" placeholder="重量 g" type="number">
-      <button onclick="addFood()">添加饮食</button>
-    </div>
-    <div class="flex" style="margin-top:8px">
-      <select id="sportSel"></select>
-      <input id="sportMin" placeholder="运动时长 分钟" type="number">
-      <button onclick="addSport()">添加运动</button>
-    </div>
-    <div class="tip">今日摄入：<span id="inCal">0</span> kcal｜今日消耗：<span id="outCal">0</span> kcal</div>
-    <button onclick="saveDay()">保存当日记录</button>
+</header>
+<nav>
+  <div class="nav-in">
+    <button data-tab="today" class="active">今日打卡</button>
+    <button data-tab="charts">数据曲线</button>
+    <button data-tab="plan">目标计划</button>
+    <button data-tab="guide">膳食指南参考</button>
   </div>
-
-  <div class="card">
-    <div class="collapse-title" onclick="toggle('foodLib')">🍎 食物库（<span id="foodCount">0</span>）</div>
-    <div class="collapse-content" id="foodLib">
-      <div class="flex">
-        <input id="newFoodName" placeholder="食物名称">
-        <input id="newFoodKcal" placeholder="每100g热量 kcal" type="number">
-        <button onclick="addFoodLib()">新增</button>
+</nav>
+<div class="wrap">
+  <section id="tab-today">
+    <div class="cards">
+      <div class="stat"><div class="lab">当日摄入</div><div class="val" id="stat-intake">0<small>kcal</small></div><div class="delta" id="stat-intake-sub">目标 —</div></div>
+      <div class="stat"><div class="lab">当日运动消耗</div><div class="val" id="stat-exercise">0<small>kcal</small></div><div class="delta" id="stat-exercise-sub">基础目标 —</div></div>
+      <div class="stat"><div class="lab">当日体重</div><div class="val" id="stat-weight">—<small>kg</small></div><div class="delta" id="stat-weight-sub">—</div></div>
+      <div class="stat"><div class="lab">热量净摄入</div><div class="val" id="stat-net">0<small>kcal</small></div><div class="delta" id="stat-net-sub">摄入 − 消耗</div></div>
+    </div>
+    <div class="extra-goal-tip" id="extraGoalTip"></div>
+    <div class="card">
+      <h2><span class="dot"></span>记录日期与体重</h2>
+      <div class="row">
+        <div class="grow"><label class="f">日期</label><input type="date" id="log-date"></div>
+        <div class="grow"><label class="f">体重（kg）</label><input type="number" id="log-weight" step="0.1" min="30" max="200" placeholder="如 65.5"></div>
+        <div><button class="btn btn-pri" id="btn-save-weight">保存体重</button></div>
       </div>
-      <div id="foodLibList"></div>
-    </div>
-
-    <div class="collapse-title" onclick="toggle('sportLib')">🏃 运动库（<span id="sportCount">0</span>）</div>
-    <div class="collapse-content" id="sportLib">
-      <div class="flex">
-        <input id="newSportName" placeholder="运动名称">
-        <input id="newSportTotalKcal" placeholder="每N分钟总热量" type="number">
-        <input id="newSportDuration" placeholder="N(分钟)" type="number">
-        <button onclick="addSportLib()">新增</button>
+      <div class="row" style="margin-top:12px;gap:8px">
+        <span class="badge" id="badge-intake">摄入未评估</span>
+        <span class="badge" id="badge-exercise">运动未评估</span>
+        <span class="badge" id="badge-weight">体重未记录</span>
       </div>
-      <div id="sportLibList"></div>
     </div>
-  </div>
+    <div class="card">
+      <h2><span class="dot"></span>添加饮食</h2>
+      <div class="row">
+        <div class="grow" style="flex:2"><label class="f">食物</label><select id="food-select"></select></div>
+        <div class="grow hidden" id="food-custom-box">
+          <label class="f">自定义食物名</label><input type="text" id="food-custom-name" placeholder="如 凉拌黄瓜">
+        </div>
+        <div class="grow"><label class="f">重量（g）</label><input type="number" id="food-grams" step="1" min="1" placeholder="如 150"></div>
+        <div class="grow hidden" id="food-kcal-box">
+          <label class="f">热量（kcal/100g）</label><input type="number" id="food-custom-kcal" step="1" min="0">
+        </div>
+        <div><button class="btn btn-pri" id="btn-add-food">加入记录</button></div>
+      </div>
+      <div class="note" id="food-preview">选择食物后自动计算热量</div>
+      <ul class="list" id="food-list" style="margin-top:12px"></ul>
+      <div class="db-mgr collapsed" id="food-custom-mgr">
+        <button class="db-title" id="food-custom-toggle" type="button">
+          我的自定义食物库 <span class="cnt" id="food-custom-count"></span>
+          <span class="arrow">▸</span>
+        </button>
+        <ul class="list db-list" id="food-custom-list"></ul>
+      </div>
+    </div>
+    <div class="card">
+      <h2><span class="dot"></span>添加运动（录入：运动名称、每N分钟总热量）</h2>
+      <div class="row">
+        <div class="grow" style="flex:2"><label class="f">运动项目</label><select id="ex-select"></select></div>
+        <div class="grow hidden" id="ex-custom-box">
+          <label class="f">运动名称</label><input type="text" id="ex-custom-name" placeholder="慢跑">
+        </div>
+        <div class="grow hidden" id="ex-kcal-box">
+          <label class="f">每多少分钟</label><input type="number" id="ex-ref-min" min="1" placeholder="例：30">
+        </div>
+        <div class="grow hidden" id="ex-total-box">
+          <label class="f">该时段总热量 kcal</label><input type="number" id="ex-ref-kcal" min="1" placeholder="例：240">
+        </div>
+        <div class="grow"><label class="f">运动时长（分钟）</label><input type="number" id="ex-minutes" step="1" min="1" placeholder="如 30"></div>
+        <div><button class="btn btn-pri" id="btn-add-ex">加入记录</button></div>
+      </div>
+      <div class="note" id="ex-preview">根据录入的每N分钟热量自动计算本次消耗</div>
+      <ul class="list" id="ex-list" style="margin-top:12px"></ul>
+      <div class="db-mgr collapsed" id="ex-custom-mgr">
+        <button class="db-title" id="ex-custom-toggle" type="button">
+          我的自定义运动库 <span class="cnt" id="ex-custom-count"></span>
+          <span class="arrow">▸</span>
+        </button>
+        <ul class="list db-list" id="ex-custom-list"></ul>
+      </div>
+    </div>
+    <div class="card">
+      <h2><span class="dot"></span>数据备份与迁移</h2>
+      <div class="row">
+        <div class="grow" style="flex:2"><label class="f">导出当前记录为 JSON 备份；换浏览器或换设备时，在新环境导入该文件即可恢复</label></div>
+        <div><button class="btn btn-ghost" id="btn-export">导出备份</button></div>
+        <div><button class="btn btn-ghost" id="btn-import">导入备份</button></div>
+        <input type="file" id="import-file" accept="application/json,.json" class="hidden">
+      </div>
+      <p class="note">导入会覆盖当前浏览器内的全部本地记录，建议导入前先导出一份旧数据；备份文件仅保存在你自己手里，不上传服务器。</p>
+    </div>
+  </section>
 
-  <div class="card">
-    <h2>数据图表（按日期横坐标）</h2>
-    <div class="chart-wrap"><canvas id="weightChart"></canvas></div>
-  </div>
+  <section id="tab-charts" class="hidden">
+    <div class="charts">
+      <div class="chart-box"><h3>体重趋势（kg）</h3><canvas id="chart-weight"></canvas></div>
+      <div class="chart-box"><h3>每日摄入热量 vs 多段历史摄入目标（kcal）</h3><canvas id="chart-intake"></canvas></div>
+      <div class="chart-box"><h3>每日运动消耗 vs 多段历史运动目标（kcal）</h3><canvas id="chart-exercise"></canvas></div>
+    </div>
+    <p class="note">说明：每次保存目标计划生成一条目标快照；曲线虚线分段，保留历史目标；全部打卡日期作为X轴横坐标。</p>
+  </section>
 
-  <div class="card">
-    <h2>备份 / 恢复</h2>
-    <button class="secondary" onclick="exportData()">导出 JSON</button>
-    <button class="secondary" onclick="importData()">导入 JSON</button>
-    <textarea id="importText" placeholder="粘贴备份内容"></textarea>
-  </div>
+  <section id="tab-plan" class="hidden">
+    <div class="card">
+      <h2><span class="dot"></span>个人基础信息（保存即新增一条目标快照，不改动历史打卡）</h2>
+      <div class="grid g4">
+        <div><label class="f">性别</label>
+          <select id="p-gender"><option value="male">男</option><option value="female">女</option></select></div>
+        <div><label class="f">年龄</label><input type="number" id="p-age" min="10" max="100" placeholder="岁"></div>
+        <div><label class="f">身高（cm）</label><input type="number" id="p-height" min="120" max="220" placeholder="如 170"></div>
+        <div><label class="f">当前体重（kg）</label><input type="number" id="p-weight" step="0.1" min="30" max="200" placeholder="如 70"></div>
+        <div><label class="f">目标体重（kg）</label><input type="number" id="p-target-weight" step="0.1" min="30" max="200" placeholder="如 60"></div>
+        <div><label class="f">目标日期</label><input type="date" id="p-target-date"></div>
+        <div><label class="f">日常活动水平</label>
+          <select id="p-pal">
+            <option value="1.2">久坐（几乎不运动）</option>
+            <option value="1.375" selected>轻度活动（每周 1–3 次运动）</option>
+            <option value="1.55">中度活动（每周 3–5 次运动）</option>
+          </select></div>
+        <div style="display:flex;align-items:flex-end"><button class="btn btn-pri" id="btn-save-plan" style="width:100%">保存并计算目标（生成新快照）</button></div>
+      </div>
+    </div>
+    <div class="card" id="plan-result">
+      <h2><span class="dot"></span>当前生效每日建议目标</h2>
+      <div id="plan-empty" class="empty">请先填写上方基础信息并保存</div>
+      <div id="plan-detail" class="hidden">
+        <div class="target-line">
+          <div class="t"><div class="v" id="t-bmr">—</div><div class="l">基础代谢 BMR（kcal/天）</div></div>
+          <div class="t"><div class="v" id="t-tdee">—</div><div class="l">日常总消耗 TDEE（kcal/天）</div></div>
+          <div class="t"><div class="v" id="t-days">—</div><div class="l">距目标剩余天数</div></div>
+        </div>
+        <div class="target-line">
+          <div class="t"><div class="v" id="t-intake">—</div><div class="l">建议每日摄入上限（kcal）</div></div>
+          <div class="t"><div class="v" id="t-ex-kcal">—</div><div class="l">基础建议运动消耗（kcal）</div></div>
+          <div class="t"><div class="v" id="t-ex-min">—</div><div class="l">建议每日中等强度运动（分钟）</div></div>
+        </div>
+        <p class="note" id="t-comment"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-guide" class="hidden">
+    <div class="card">
+      <h2><span class="dot"></span>《中国居民膳食指南（2022）》八准则</h2>
+      <table class="guide">
+        <thead><tr><th style="width:34%">准则</th><th>成年人每日参考量</th></tr></thead>
+        <tbody>
+          <tr><td>食物多样，合理搭配</td><td>每天 ≥12 种、每周 ≥25 种；谷类 200–300 g（全谷杂豆 50–150 g、薯类 50–100 g）</td></tr>
+          <tr><td>吃动平衡，健康体重</td><td>每周中等强度运动 ≥150 分钟；主动活动约 6000 步/天；每周 2–3 次力量训练；BMI 18.5–23.9</td></tr>
+          <tr><td>多吃蔬果、奶类、全谷、大豆</td><td>蔬菜 ≥300 g（深色占一半）；水果 200–350 g；奶约 300 ml；大豆及坚果 25–35 g</td></tr>
+          <tr><td>适量吃鱼、禽、蛋、瘦肉</td><td>每日合计 120–200 g；每周鱼 300–500 g、蛋 300–350 g、畜禽肉 300–500 g；少加工肉</td></tr>
+          <tr><td>少盐少油，控糖限酒</td><td>盐 ≤5 g；烹调油 25–30 g；添加糖最好 &lt;25 g；成人酒精 ≤15 g，儿童孕妇不饮酒</td></tr>
+          <tr><td>规律进餐，足量饮水</td><td>三餐定时；男 1700 ml、女 1500 ml（温和气候低活动量），首选白水或茶水</td></tr>
+          <tr><td>会烹会选，会看标签</td><td>优选新鲜、营养密度高的食物；读懂配料表与营养成分表；多蒸煮、少煎炸</td></tr>
+          <tr><td>公筷分餐，杜绝浪费</td><td>生熟分开、公筷分餐；按需备餐、光盘不浪费</td></tr>
+        </tbody>
+      </table>
+      <p class="note">减重期建议：在 TDEE 基础上制造合理热量缺口（通常 300–500 kcal/天），不建议摄入低于基础代谢，配合运动与足量蛋白质、蔬菜，避免极端节食。</p>
+    </div>
+  </section>
 </div>
 
 <script>
-//初始化数据库，兼容旧版本数据
-function getDB(){
-  const raw = localStorage.getItem("dietDB");
-  const defaultDb = {
-    customFood:[],
-    customSport:[],
-    records:[],
-    info:{},
+const NOW = ()=>Date.now();
+function sortItems(arr){
+  return arr.sort((a,b)=>{
+    const cntA = a.useCount||0;
+    const cntB = b.useCount||0;
+    if(cntB - cntA !==0) return cntB - cntA;
+    return (b.lastUsed||b.createdAt||0) - (a.lastUsed||a.createdAt||0);
+  });
+}
+const STORE_KEY = 'dietWeightTracker.v2';
+
+let state = load();
+
+function load(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw){
+      const s = JSON.parse(raw);
+      return normalize(s);
+    }
+  }catch(e){}
+  return {
+    profile:{gender:'male',age:30,height:170,weight:70,targetWeight:62,targetDate:nextMonth(),pal:1.375},
+    records:{},
+    customFoods:[],
+    customExercises:[],
     goalSnapshots:[]
   };
-  if(!raw) return defaultDb;
-  const db = JSON.parse(raw);
-  if(!db.goalSnapshots) db.goalSnapshots = [];
-  return db;
 }
 
-function saveDB(db){
-  localStorage.setItem("dietDB", JSON.stringify(db));
-  renderAll();
+function save(){
+  localStorage.setItem(STORE_KEY, JSON.stringify(state));
 }
 
-function toggle(id){
-  const el = document.getElementById(id);
-  el.classList.toggle("open");
-}
+function normalize(s){
+  if(!s.profile) s.profile = {};
+  s.records = s.records || {};
+  s.customFoods = Array.isArray(s.customFoods) ? s.customFoods : [];
+  s.customExercises = Array.isArray(s.customExercises) ? s.customExercises : [];
+  if(!Array.isArray(s.goalSnapshots)) s.goalSnapshots = [];
 
-//排序：使用次数降序，次数相同新建时间靠前者在前
-function sortByUse(list){
-  return list.sort((a,b)=>{
-    const cntA = a.useCount || 0;
-    const cntB = b.useCount || 0;
-    if(cntB !== cntA) return cntB - cntA;
-    return (b.createTime||0) - (a.createTime||0);
-  })
-}
-
-function renderAll(){
-  const db = getDB();
-  const foodList = sortByUse([...db.customFood]);
-  const sportList = sortByUse([...db.customSport]);
-
-  document.getElementById("foodSel").innerHTML = foodList.map(f=>`<option>${f.name}｜${f.kcal} kcal/100g</option>`).join("");
-  document.getElementById("foodCount").textContent = db.customFood.length;
-  document.getElementById("foodLibList").innerHTML = foodList.map((f)=>`
-    <div class="item-line">${f.name} ${f.kcal} kcal/100g（已使用 ${f.useCount||0} 次）
-    <button class="danger" style="padding:4px 8px;font-size:13px" onclick="delFoodLib(${db.customFood.indexOf(f)})">删除</button>
-    </div>`).join("");
-
-  document.getElementById("sportSel").innerHTML = sportList.map(s=>`<option>${s.name}｜每${s.refDuration}分钟${s.refKcal}kcal</option>`).join("");
-  document.getElementById("sportCount").textContent = db.customSport.length;
-  document.getElementById("sportLibList").innerHTML = sportList.map((s)=>`
-    <div class="item-line">${s.name}：每${s.refDuration}分钟${s.refKcal}kcal｜每分钟${s.kcalPerMin.toFixed(2)}kcal（已使用 ${s.useCount||0}次）
-    <button class="danger" style="padding:4px 8px;font-size:13px" onclick="delSportLib(${db.customSport.indexOf(s)})">删除</button>
-    </div>`).join("");
-
-  renderChart();
-}
-
-function findFood(nameText){
-  const db = getDB();
-  const name = nameText.split("｜")[0].trim();
-  const item = db.customFood.find(x=>x.name === name);
-  if(item) {item.useCount = (item.useCount ||0)+1;saveDB(db);}
-  return item;
-}
-
-function findSport(nameText){
-  const db = getDB();
-  const name = nameText.split("｜")[0].trim();
-  const item = db.customSport.find(x=>x.name === name);
-  if(item) {item.useCount = (item.useCount||0)+1;saveDB(db);}
-  return item;
-}
-
-//食物库
-function addFoodLib(){
-  const db = getDB();
-  const name = document.getElementById("newFoodName").value.trim();
-  const kcal = Number(document.getElementById("newFoodKcal").value);
-  if(!name || !kcal) return alert("填写完整");
-  db.customFood.push({name,kcal,useCount:0,createTime:Date.now()});
-  saveDB(db);
-}
-function delFoodLib(idx){
-  const db = getDB();
-  db.customFood.splice(idx,1);
-  saveDB(db);
-}
-
-//运动库：录入【每N分钟总热量】，内部计算每分钟kcal
-function addSportLib(){
-  const db = getDB();
-  const name = document.getElementById("newSportName").value.trim();
-  const refKcal = Number(document.getElementById("newSportTotalKcal").value);
-  const refDuration = Number(document.getElementById("newSportDuration").value);
-  if(!name||!refKcal||!refDuration||refDuration<=0){
-    return alert("请完整填写运动名称、每多少分钟、该时段总热量");
-  }
-  const kcalPerMin = refKcal / refDuration;
-  db.customSport.push({
-    name,
-    refKcal,
-    refDuration,
-    kcalPerMin,
-    useCount:0,
-    createTime:Date.now()
+  s.customFoods.forEach(f=>{
+    f.useCount = f.useCount||0;
+    f.createdAt = f.createdAt||NOW();
+    f.lastUsed = f.lastUsed||f.createdAt;
   });
-  saveDB(db);
-}
-function delSportLib(idx){
-  const db = getDB();
-  db.customSport.splice(idx,1);
-  saveDB(db);
-}
+  //运动：迁移为【每X分钟总热量】模型，旧MET丢弃
+  s.customExercises = s.customExercises.map(f=>{
+    if(f.refKcal === undefined){
+      return {
+        name:f.name,
+        refKcal:240,
+        refDuration:30,
+        kcalPerMin:8,
+        useCount:f.useCount||0,
+        createdAt:f.createdAt||NOW(),
+        lastUsed:f.lastUsed||NOW()
+      };
+    }
+    return f;
+  });
 
-let todayIn = 0, todayOut = 0;
-let currentDeficitGoal = 0;
-
-function addFood(){
-  const f = findFood(document.getElementById("foodSel").value);
-  const w = Number(document.getElementById("foodWeight").value);
-  if(!f || !w) return;
-  const cal = f.kcal * w / 100;
-  todayIn += cal;
-  document.getElementById("inCal").textContent = todayIn.toFixed(1);
-  calcExtraSportTip();
-}
-
-function addSport(){
-  const s = findSport(document.getElementById("sportSel").value);
-  const m = Number(document.getElementById("sportMin").value);
-  if(!s || !m) return;
-  const cal = s.kcalPerMin * m;
-  todayOut += cal;
-  document.getElementById("outCal").textContent = todayOut.toFixed(1);
-  calcExtraSportTip();
+  sortItems(s.customFoods);
+  sortItems(s.customExercises);
+  return s;
 }
 
-//计算超标需要额外运动补充
-function calcExtraSportTip(){
-  const db = getDB();
-  const latestGoal = db.goalSnapshots[db.goalSnapshots.length-1];
-  let tipEl = document.getElementById("extraSportTip");
-  if(!latestGoal){
-    tipEl.innerText="";
-    return;
-  }
-  const baseIntake = latestGoal.baseIntake||0;
-  const over = todayIn - baseIntake;
-  if(over>0){
-    tipEl.innerText = `⚠️今日摄入超标${over.toFixed(1)}kcal，请额外运动消耗${over.toFixed(1)}kcal补回`;
+function nextMonth(){
+  const d=new Date();
+  d.setMonth(d.getMonth()+1);
+  return toStr(d);
+}
+function toStr(d){
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function todayStr(){ return toStr(new Date()); }
+
+function dayRec(date){
+  if(!state.records[date]) state.records[date] = {weight:null, foods:[], exercises:[]};
+  return state.records[date];
+}
+
+/* ===== 目标计算 Mifflin‑St Jeor + PAL，每次保存生成快照 ===== */
+function calcPlanFromProfile(p){
+  const w=+p.weight, h=+p.height, a=+p.age;
+  if(!(w>0)||!(h>0)||!(a>0)) return null;
+  let bmr = 10*w + 6.25*h -5*a + (p.gender==='male'?5:-161);
+  const pal = +p.pal ||1.375;
+  const tdee = bmr * pal;
+  const targetW = +p.targetWeight;
+  const today = new Date();
+  const target = p.targetDate ? new Date(p.targetDate+'T00:00:00') : null;
+  const days = target ? Math.max(1, Math.round((target - today)/86400000)) : 30;
+  let dailyIntake = null, exKcal = null, exMin = null, comment = '';
+  if(targetW>0 && targetW < w){
+    const totalDeficit = (w - targetW) *7700;
+    const dailyDeficit = totalDeficit / days;
+    let intake = tdee - dailyDeficit;
+    const floor = p.gender==='male' ?1500 :1200;
+    if(intake < floor){
+      intake = floor;
+      comment = '目标偏紧：已为你设置安全摄入下限，建议放慢减重速度或增加运动，避免长期低于基础代谢。';
+    }
+    dailyIntake = Math.round(intake);
+    exKcal = Math.max(180, Math.round(dailyDeficit *0.4));
+    exMin = Math.round(exKcal /4.5);
   }else{
-    tipEl.innerText = "";
+    dailyIntake = Math.round(tdee *0.9);
+    exKcal =220;
+    exMin =30;
+    if(!(targetW < w)) comment = '当前目标体重不低于现体重，按维持体重的轻度热量安排给出参考值。';
   }
-}
-
-function saveDay(){
-  const db = getDB();
-  const rec = {
-    date: document.getElementById("todayDate").value || new Date().toISOString().slice(0,10),
-    weight: Number(document.getElementById("todayWeight").value),
-    in: todayIn,
-    out: todayOut
+  return {
+    bmr:Math.round(bmr),
+    tdee:Math.round(tdee),
+    days,
+    dailyIntake,
+    exKcal,
+    exMin,
+    comment,
+    snapshotAt: NOW()
   };
-  const exist = db.records.find(r=>r.date === rec.date);
-  if(exist) Object.assign(exist, rec);
-  else db.records.push(rec);
-  saveDB(db);
 }
 
-//计算目标，新增一条目标快照（修改目标不会覆盖旧快照，用于图表分段）
-function calcGoal(){
-  const h = Number(document.getElementById("height").value);
-  const sw = Number(document.getElementById("startWeight").value);
-  const tw = Number(document.getElementById("targetWeight").value);
-  const days = Number(document.getElementById("targetDays").value);
-  if(!h||!sw||!tw||!days) return alert("填全");
-  const deficit = (sw - tw) * 7700 / days;
-  //简易基础摄入
-  const baseIntake = 1800;
-  const snapshot = {
-    height:h,startWeight:sw,targetWeight:tw,targetDays:days,
-    dailyDeficit:deficit,
-    baseIntake:baseIntake,
-    createTimestamp:Date.now()
-  };
-  const db = getDB();
-  db.goalSnapshots.push(snapshot);
-  saveDB(db);
-  document.getElementById("goalResult").innerText = `每日建议热量缺口约 ${deficit.toFixed(0)} kcal，基础摄入参考${baseIntake}kcal；已保存本版目标快照`;
-  calcExtraSportTip();
+function saveNewGoalSnapshot(){
+  const p = state.profile;
+  const snap = calcPlanFromProfile(p);
+  if(!snap) return false;
+  state.goalSnapshots.push(snap);
+  save();
+  return true;
 }
 
-//图表：X轴严格全部记录日期（日），分段绘制多版本目标曲线
-function renderChart(){
-  const db = getDB();
-  const ctx = document.getElementById("weightChart").getContext("2d");
-  const records = [...db.records].sort((a,b)=>a.date.localeCompare(b.date));
-  const labels = records.map(r=>r.date);
+function getLatestGoal(){
+  if(state.goalSnapshots.length===0) return null;
+  return state.goalSnapshots[state.goalSnapshots.length -1];
+}
 
-  if(window.weightChart) window.weightChart.destroy();
-
-  //组装分段目标数据
-  const goalSnapshots = [...db.goalSnapshots].sort((a,b)=>a.createTimestamp-b.createTimestamp);
-  let datasets = [];
-  //体重曲线
-  datasets.push({
-    label:"体重 kg",
-    data:records.map(r=>r.weight),
-    borderColor:"#2563eb",
-    fill:false,
-    tension:0.2,
-    yAxisID:'y'
-  });
-  //摄入
-  datasets.push({
-    label:"当日摄入kcal",
-    data:records.map(r=>r.in),
-    borderColor:"#16a34a",
-    fill:false,
-    tension:0.2,
-    yAxisID:'y1'
-  });
-  //运动消耗
-  datasets.push({
-    label:"当日运动消耗kcal",
-    data:records.map(r=>r.out),
-    borderColor:"#f97316",
-    fill:false,
-    tension:0.2,
-    yAxisID:'y1'
-  });
-
-  //分段目标缺口曲线：同一个颜色，分段断开
-  if(goalSnapshots.length>0 && labels.length>0){
-    let prevTs = 0;
-    for(let gIdx=0;gIdx<goalSnapshots.length;gIdx++){
-      const g = goalSnapshots[gIdx];
-      const nextTs = (goalSnapshots[gIdx+1])?goalSnapshots[gIdx+1].createTimestamp:Infinity;
-      const segData = labels.map(dt=>{
-        const d = new Date(dt);
-        const ts = d.getTime();
-        if(ts >= prevTs && ts < nextTs){
-          return g.dailyDeficit;
-        }
-        return null;
-      });
-      datasets.push({
-        label:`目标缺口(版本${gIdx+1})`,
-        data:segData,
-        borderColor:"#9333ea",
-        borderDash:[5,4],
-        fill:false,
-        tension:0,
-        pointRadius:0,
-        yAxisID:'y1'
-      });
-      prevTs = nextTs;
-    }
+/* 计算当日超标，叠加运动目标 */
+function calcExtraExerciseTip(todayIntake){
+  const goal = getLatestGoal();
+  if(!goal || !goal.dailyIntake) return {extraNeed:0, tipText:''};
+  const over = todayIntake - goal.dailyIntake;
+  if(over <=0){
+    return {extraNeed:0, tipText:'✅ 今日摄入未超标'};
   }
-
-  window.weightChart = new Chart(ctx,{
-    type:"line",
-    data:{labels,datasets},
-    options:{
-      responsive:true,
-      maintainAspectRatio:false,
-      scales:{
-        y:{
-          type:'linear',
-          display:true,
-          position:'left',
-          title:{display:true,text:"体重(kg)"}
-        },
-        y1:{
-          type:'linear',
-          display:true,
-          position:'right',
-          title:{display:true,text:"热量(kcal)"}
-        }
-      }
-    }
-  });
+  return {extraNeed:over, tipText:`⚠️今日摄入超标 ${Math.round(over)} kcal，请额外运动消耗 ${Math.round(over)} kcal 补回`};
 }
 
-function exportData(){
-  const db = getDB();
-  const blob = new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "diet-backup.json";
-  a.click();
+/* 下拉与自定义库 */
+function resolveFood(val){
+  if(val==='custom') return null;
+  if(val.startsWith('c:')) return state.customFoods[+val.slice(2)];
+  return null;
+}
+function resolveEx(val){
+  if(val==='custom') return null;
+  if(val.startsWith('c:')) return state.customExercises[+val.slice(2)];
+  return null;
 }
 
-function importData(){
-  try{
-    const obj = JSON.parse(document.getElementById("importText").value);
-    saveDB(obj);
-    alert("导入成功");
-  }catch(e){alert("JSON 格式错误")}
+function syncCustomBoxes(){
+  const fc = document.getElementById('food-select').value==='custom';
+  document.getElementById('food-custom-box').classList.toggle('hidden',!fc);
+  document.getElementById('food-kcal-box').classList.toggle('hidden',!fc);
+
+  const ec = document.getElementById('ex-select').value==='custom';
+  document.getElementById('ex-custom-box').classList.toggle('hidden',!ec);
+  document.getElementById('ex-kcal-box').classList.toggle('hidden',!ec);
+  document.getElementById('ex-total-box').classList.toggle('hidden',!ec);
 }
 
-document.getElementById("todayDate").value = new Date().toISOString().slice(0,10);
-renderAll();
-</script>
-</body>
-</html>
+function upsertFood(name,kcal){
+  const idx = state.customFoods.findIndex(x=>x.name.toLowerCase()===name.toLowerCase());
+  const now = NOW();
+  if(idx>=0){
+    const f = state.customFoods[idx];
+    f.kcal = kcal; f.lastUsed = now;
+  }else{
+    state.customFoods.push({name,kcal,useCount:0,createdAt:now,lastUsed:now});
+  }
+  sortItems(state.customFoods);
+}
+
+function upsertEx(name, refKcal, refDuration){
+  const idx = state.customExercises.findIndex(x=>x.name.toLowerCase()===name.toLowerCase());
+  const now = NOW();
+  const kcalPerMin = refKcal / refDuration;
+  if(idx>=0){
+    const f = state
