@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="format-detection" content="telephone=no">
 <link rel="apple-touch-icon" href="./diet-record-icon.png">
-<link rel="manifest" href="manifest.json">
-<title>膳食减肥打卡助手 · 膳食指南2022版</title>
+<link rel="manifest" href="./manifest.json">
+<title>膳食减肥打卡助手</title>
 <script>
 /**
  * Skipped minification because the original files appears to be already minified.
@@ -110,19 +110,14 @@ ul.list li .name{flex:1;min-width:140px}
 ul.list li .meta{font-size:12.5px;color:var(--sub)}
 ul.list li .kcal{font-weight:700;color:var(--green-d);min-width:72px;text-align:right}
 .empty{color:var(--sub);font-size:13px;text-align:center;padding:18px 0}
+ul.list li.empty{background:none;border:none;padding:6px 2px;text-align:left}
+.badges{display:flex;gap:8px;flex-wrap:wrap}
 
 /* 图表 */
 .charts{display:grid;gap:16px}
 .chart-box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
 .chart-box h3{font-size:14px;color:var(--green-d);margin-bottom:10px}
 .chart-box canvas{width:100%!important;max-height:280px}
-
-/* 指南参考表 */
-table.guide{width:100%;border-collapse:collapse;font-size:13px}
-table.guide th{background:var(--green);color:#fff;text-align:left;padding:8px 10px;font-weight:600}
-table.guide td{padding:9px 10px;border-bottom:.5px solid var(--line);vertical-align:top}
-table.guide tr:nth-child(even) td{background:var(--green-ll)}
-table.guide td.num{color:var(--green-d);font-weight:700;white-space:nowrap}
 
 .note{font-size:12.5px;color:var(--sub);margin-top:10px}
 .target-line{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
@@ -134,7 +129,10 @@ table.guide td.num{color:var(--green-d);font-weight:700;white-space:nowrap}
 @media(max-width:760px){
   .wrap{padding:0 12px calc(48px + env(safe-area-inset-bottom))}
   .cards{grid-template-columns:repeat(2,1fr);gap:10px}
-  .g2,.g3,.g4,.target-line{grid-template-columns:1fr}
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  .target-line{grid-template-columns:1fr 1fr;gap:8px}
+  .target-line .t{padding:10px 6px}
+  .target-line .t .v{font-size:17px}
   .card{padding:14px;margin-top:12px;border-radius:10px}
   .nav-in button{padding:13px 13px;font-size:14px}
   .row{flex-direction:column;align-items:stretch}
@@ -143,11 +141,8 @@ table.guide td.num{color:var(--green-d);font-weight:700;white-space:nowrap}
   .row>div:last-child button{width:100%}
   .stat .val{font-size:19px}
   .chart-box canvas{max-height:220px}
-  table.guide{font-size:12.5px}
-  table.guide td{padding:8px 8px}
 }
 @media(max-width:380px){
-  .cards{grid-template-columns:1fr 1fr}
   header.hero{padding:20px 0 16px}
   header.hero h1{font-size:19px}
 }
@@ -158,7 +153,7 @@ table.guide td.num{color:var(--green-d);font-weight:700;white-space:nowrap}
 <header class="hero">
   <div class="wrap">
     <h1>膳食减肥打卡助手</h1>
-    <p>依据《中国居民膳食指南（2022）》设计 · 记录体重 / 饮食 / 运动，自动生成曲线与达标判断 · 数据保存在本机浏览器</p>
+    <p>记录体重 / 饮食 / 运动 · 自动生成曲线与达标判断 · 数据保存在本机浏览器</p>
   </div>
 </header>
 
@@ -167,7 +162,6 @@ table.guide td.num{color:var(--green-d);font-weight:700;white-space:nowrap}
     <button data-tab="today" class="active">今日打卡</button>
     <button data-tab="charts">数据曲线</button>
     <button data-tab="plan">目标计划</button>
-    <button data-tab="guide">膳食指南参考</button>
   </div>
 </nav>
 
@@ -189,31 +183,30 @@ table.guide td.num{color:var(--green-d);font-weight:700;white-space:nowrap}
         <div class="grow"><label class="f">体重（kg）</label><input type="number" id="log-weight" step="0.1" min="30" max="200" placeholder="如 65.5"></div>
         <div><button class="btn btn-pri" id="btn-save-weight">保存体重</button></div>
       </div>
-      <div class="row" style="margin-top:12px;gap:8px">
+      <div class="badges" style="margin-top:12px">
         <span class="badge" id="badge-intake">摄入未评估</span>
         <span class="badge" id="badge-exercise">运动未评估</span>
         <span class="badge" id="badge-weight">体重未记录</span>
       </div>
+      <p class="note" id="today-plan-note"></p>
     </div>
 
     <div class="card">
       <h2><span class="dot"></span>添加饮食</h2>
       <div class="row">
         <div class="grow" style="flex:2"><label class="f">食物</label><select id="food-select"></select></div>
-        <div class="grow hidden" id="food-custom-box">
-          <label class="f">自定义食物名</label><input type="text" id="food-custom-name" placeholder="如 凉拌黄瓜">
-        </div>
         <div class="grow"><label class="f">重量（g）</label><input type="number" id="food-grams" step="1" min="1" placeholder="如 150"></div>
-        <div class="grow hidden" id="food-kcal-box">
-          <label class="f">热量（kcal/100g）</label><input type="number" id="food-custom-kcal" step="1" min="0">
-        </div>
         <div><button class="btn btn-pri" id="btn-add-food">加入记录</button></div>
+      </div>
+      <div class="row hidden" id="food-custom-box" style="margin-top:10px">
+        <div class="grow"><label class="f">自定义食物名</label><input type="text" id="food-custom-name" placeholder="如 凉拌黄瓜"></div>
+        <div class="grow"><label class="f">热量（kcal/100g）</label><input type="number" id="food-custom-kcal" step="1" min="0" placeholder="如 22"></div>
       </div>
       <div class="note" id="food-preview">选择食物后自动计算热量</div>
       <ul class="list" id="food-list" style="margin-top:12px"></ul>
       <div class="db-mgr collapsed" id="food-custom-mgr">
         <button class="db-title" id="food-custom-toggle" type="button">
-          我的自定义食物库 <span class="cnt" id="food-custom-count"></span>
+          我的食物库 <span class="cnt" id="food-custom-count"></span>
           <span class="arrow">▸</span>
         </button>
         <ul class="list db-list" id="food-custom-list"></ul>
@@ -224,20 +217,19 @@ table.guide td.num{color:var(--green-d);font-weight:700;white-space:nowrap}
       <h2><span class="dot"></span>添加运动</h2>
       <div class="row">
         <div class="grow" style="flex:2"><label class="f">运动项目</label><select id="ex-select"></select></div>
-        <div class="grow hidden" id="ex-custom-box">
-          <label class="f">自定义运动名</label><input type="text" id="ex-custom-name" placeholder="如 羽毛球">
-        </div>
-        <div class="grow"><label class="f">时长（分钟）</label><input type="number" id="ex-minutes" step="1" min="1" placeholder="如 30"></div>
-        <div class="grow hidden" id="ex-met-box">
-          <label class="f">强度 MET（可选）</label><input type="number" id="ex-custom-met" step="0.1" min="1" placeholder="如 5.0">
-        </div>
+        <div class="grow"><label class="f">本次时长（分钟）</label><input type="number" id="ex-minutes" step="1" min="1" placeholder="如 30"></div>
         <div><button class="btn btn-pri" id="btn-add-ex">加入记录</button></div>
       </div>
-      <div class="note" id="ex-preview">按当前体重自动估算消耗（kcal）</div>
+      <div class="row hidden" id="ex-custom-box" style="margin-top:10px">
+        <div class="grow"><label class="f">自定义运动名</label><input type="text" id="ex-custom-name" placeholder="如 羽毛球"></div>
+        <div class="grow"><label class="f">基准时长（分钟）</label><input type="number" id="ex-custom-base-min" step="1" min="1" placeholder="如 30"></div>
+        <div class="grow"><label class="f">该时长消耗（kcal）</label><input type="number" id="ex-custom-base-kcal" step="1" min="1" placeholder="如 180"></div>
+      </div>
+      <div class="note" id="ex-preview">选择运动并填写时长后自动计算消耗</div>
       <ul class="list" id="ex-list" style="margin-top:12px"></ul>
       <div class="db-mgr collapsed" id="ex-custom-mgr">
         <button class="db-title" id="ex-custom-toggle" type="button">
-          我的自定义运动库 <span class="cnt" id="ex-custom-count"></span>
+          我的运动库 <span class="cnt" id="ex-custom-count"></span>
           <span class="arrow">▸</span>
         </button>
         <ul class="list db-list" id="ex-custom-list"></ul>
@@ -259,11 +251,11 @@ table.guide td.num{color:var(--green-d);font-weight:700;white-space:nowrap}
   <!-- ================= 数据曲线 ================= -->
   <section id="tab-charts" class="hidden">
     <div class="charts">
-      <div class="chart-box"><h3>体重趋势（kg）</h3><canvas id="chart-weight"></canvas></div>
-      <div class="chart-box"><h3>每日摄入热量 vs 目标（kcal）</h3><canvas id="chart-intake"></canvas></div>
-      <div class="chart-box"><h3>每日运动消耗（kcal）</h3><canvas id="chart-exercise"></canvas></div>
+      <div class="chart-box"><h3>体重趋势（kg，按日）</h3><canvas id="chart-weight"></canvas></div>
+      <div class="chart-box"><h3>每日摄入热量 vs 目标（kcal，按日）</h3><canvas id="chart-intake"></canvas></div>
+      <div class="chart-box"><h3>每日运动消耗 vs 目标（kcal，按日）</h3><canvas id="chart-exercise"></canvas></div>
     </div>
-    <p class="note">说明：目标线依据「目标计划」页填写的基础数据自动计算；数据仅保存在当前浏览器本地。</p>
+    <p class="note">横坐标为日期（逐日连续）；目标线按你保存过的目标计划分段绘制，同一天内变化会在下一个日期点体现。摄入超标的部分会自动叠加到当日运动目标上。</p>
   </section>
 
   <!-- ================= 目标计划 ================= -->
@@ -286,6 +278,7 @@ table.guide td.num{color:var(--green-d);font-weight:700;white-space:nowrap}
           </select></div>
         <div style="display:flex;align-items:flex-end"><button class="btn btn-pri" id="btn-save-plan" style="width:100%">保存并计算目标</button></div>
       </div>
+      <p class="note">修改计划只影响保存当天及以后的目标线，已录入的饮食、运动、体重记录不会被改动。</p>
     </div>
 
     <div class="card" id="plan-result">
@@ -307,35 +300,18 @@ table.guide td.num{color:var(--green-d);font-weight:700;white-space:nowrap}
     </div>
   </section>
 
-  <!-- ================= 膳食指南参考 ================= -->
-  <section id="tab-guide" class="hidden">
-    <div class="card">
-      <h2><span class="dot"></span>《中国居民膳食指南（2022）》八准则</h2>
-      <table class="guide">
-        <thead><tr><th style="width:34%">准则</th><th>成年人每日参考量</th></tr></thead>
-        <tbody>
-          <tr><td>食物多样，合理搭配</td><td>每天 ≥12 种、每周 ≥25 种；谷类 200–300 g（全谷杂豆 50–150 g、薯类 50–100 g）</td></tr>
-          <tr><td>吃动平衡，健康体重</td><td>每周中等强度运动 ≥150 分钟；主动活动约 6000 步/天；每周 2–3 次力量训练；BMI 18.5–23.9</td></tr>
-          <tr><td>多吃蔬果、奶类、全谷、大豆</td><td>蔬菜 ≥300 g（深色占一半）；水果 200–350 g；奶约 300 ml；大豆及坚果 25–35 g</td></tr>
-          <tr><td>适量吃鱼、禽、蛋、瘦肉</td><td>每日合计 120–200 g；每周鱼 300–500 g、蛋 300–350 g、畜禽肉 300–500 g；少加工肉</td></tr>
-          <tr><td>少盐少油，控糖限酒</td><td>盐 ≤5 g；烹调油 25–30 g；添加糖最好 &lt;25 g；成人酒精 ≤15 g，儿童孕妇不饮酒</td></tr>
-          <tr><td>规律进餐，足量饮水</td><td>三餐定时；男 1700 ml、女 1500 ml（温和气候低活动量），首选白水或茶水</td></tr>
-          <tr><td>会烹会选，会看标签</td><td>优选新鲜、营养密度高的食物；读懂配料表与营养成分表；多蒸煮、少煎炸</td></tr>
-          <tr><td>公筷分餐，杜绝浪费</td><td>生熟分开、公筷分餐；按需备餐、光盘不浪费</td></tr>
-        </tbody>
-      </table>
-      <p class="note">减重期建议：在 TDEE 基础上制造合理热量缺口（通常 300–500 kcal/天），不建议摄入低于基础代谢，配合运动与足量蛋白质、蔬菜，避免极端节食。</p>
-    </div>
-  </section>
-
 </div>
 
 <script>
 /* =====================================================================
- * 数据库：仅保留用户自定义食物（kcal/100g）与运动（MET 代谢当量）
- * 条目字段：食物 {name,kcal,useCount,createdAt,lastUsed}；运动 {name,met,useCount,createdAt,lastUsed}
+ * 数据模型
+ *  - customFoods: {name, kcal(每100g), useCount, createdAt, lastUsed}
+ *  - customExercises: {name, kcalPerMin, useCount, createdAt, lastUsed}
+ *  - records[date]: {weight, foods:[{name,grams,kcalPer100,kcal}], exercises:[{name,minutes,kcalPerMin,kcal}]}
+ *  - planHistory: [{from:'YYYY-MM-DD', dailyIntake, exKcal, exMin, bmr, tdee}]
  * ===================================================================== */
 const NOW = ()=>Date.now();
+
 function sortItems(arr){
   return arr.sort((a,b)=>{
     if((b.useCount||0)-(a.useCount||0)!==0) return (b.useCount||0)-(a.useCount||0);
@@ -344,23 +320,128 @@ function sortItems(arr){
 }
 
 const STORE_KEY = 'dietWeightTracker.v1';
-
-/* =====================================================================
- * 状态与本地存储
- * ===================================================================== */
 let state = load();
 
 function load(){
   try{
     const raw = localStorage.getItem(STORE_KEY);
-    if(raw){ const s = JSON.parse(raw); return normalize(s); }
+    if(raw){ return normalize(JSON.parse(raw)); }
   }catch(e){}
-  return { profile:{gender:'male',age:30,height:170,weight:70,targetWeight:62,targetDate:nextMonth(),pal:1.375}, records:{}, customFoods:[], customExercises:[] };
+  return normalize({
+    profile:{gender:'male',age:30,height:170,weight:70,targetWeight:62,targetDate:nextMonth(),pal:1.375},
+    records:{}, customFoods:[], customExercises:[], planHistory:[]
+  });
 }
 function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
 
+function normalize(s){
+  if(!s.profile) s.profile = {};
+  s.records = s.records || {};
+  s.customFoods = Array.isArray(s.customFoods) ? s.customFoods : [];
+  s.customExercises = Array.isArray(s.customExercises) ? s.customExercises : [];
+  s.planHistory = Array.isArray(s.planHistory) ? s.planHistory : [];
+
+  s.customFoods.forEach(f=>{
+    f.useCount = f.useCount||0; f.createdAt = f.createdAt||NOW(); f.lastUsed = f.lastUsed||f.createdAt;
+    f.kcal = +f.kcal || 0;
+  });
+  s.customExercises.forEach(f=>{
+    f.useCount = f.useCount||0; f.createdAt = f.createdAt||NOW(); f.lastUsed = f.lastUsed||f.createdAt;
+    // 兼容旧数据：met（基于体重） / kcal（每分钟） / kcalPerMin
+    if(!(f.kcalPerMin>0)){
+      if(f.met>0) f.kcalPerMin = f.met*3.5*(+s.profile.weight||60)/200;
+      else if(f.kcal>0) f.kcalPerMin = +f.kcal;
+      else f.kcalPerMin = 5;
+    }
+    f.kcalPerMin = +f.kcalPerMin;
+  });
+  Object.keys(s.records).forEach(d=>{
+    const r = s.records[d] || {};
+    r.foods = Array.isArray(r.foods)? r.foods : [];
+    r.exercises = Array.isArray(r.exercises)? r.exercises : [];
+    if(r.weight === undefined) r.weight = null;
+    s.records[d] = r;
+  });
+  sortItems(s.customFoods); sortItems(s.customExercises);
+
+  // 没有计划历史时，用当前档案生成一份（生效日取最早记录日或今天）
+  if(!s.planHistory.length){
+    const p = s.profile;
+    const w=+p.weight,h=+p.height,a=+p.age;
+    if(w>0&&h>0&&a>0){
+      const snap = computePlan(p);
+      const dates = Object.keys(s.records).sort();
+      snap.from = dates.length? dates[0] : todayStr();
+      s.planHistory.push(snap);
+    }
+  }
+  s.planHistory.sort((x,y)=> x.from < y.from ? -1 : x.from > y.from ? 1 : 0);
+  return s;
+}
+
+function nextMonth(){ const d=new Date(); d.setMonth(d.getMonth()+1); return toStr(d); }
+function toStr(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function todayStr(){ return toStr(new Date()); }
+function dayRec(date){
+  if(!state.records[date]) state.records[date] = {weight:null, foods:[], exercises:[]};
+  const r = state.records[date];
+  r.foods = r.foods||[]; r.exercises = r.exercises||[];
+  if(r.weight===undefined) r.weight=null;
+  return r;
+}
+function curWeight(){
+  if(state.profile.weight) return +state.profile.weight;
+  const dates = Object.keys(state.records).sort();
+  for(let i=dates.length-1;i>=0;i--){ if(state.records[dates[i]].weight) return state.records[dates[i]].weight; }
+  return 60;
+}
+
+/* =====================================================================
+ * 目标计算（Mifflin-St Jeor + PAL）—— 只计算，不读取/写入记录
+ * ===================================================================== */
+function computePlan(p){
+  const w=+p.weight, h=+p.height, a=+p.age;
+  if(!(w>0)||!(h>0)||!(a>0)) return null;
+  const bmr = 10*w + 6.25*h - 5*a + (p.gender==='male'?5:-161);
+  const pal = +p.pal || 1.375;
+  const tdee = bmr * pal;
+  const targetW = +p.targetWeight;
+  const target = p.targetDate ? new Date(p.targetDate+'T00:00:00') : null;
+  const days = target ? Math.max(1, Math.round((target - new Date())/86400000)) : 30;
+  let dailyIntake, exKcal, exMin, comment='';
+  if(targetW>0 && targetW < w){
+    const dailyDeficit = (w - targetW) * 7700 / days;
+    let intake = tdee - dailyDeficit;
+    const floor = p.gender==='male' ? 1500 : 1200;
+    if(intake < floor){ intake = floor; comment = '目标偏紧：已设置安全摄入下限，建议放慢减重速度或增加运动，避免长期低于基础代谢。'; }
+    dailyIntake = Math.round(intake);
+    exKcal = Math.max(180, Math.round(dailyDeficit * 0.4));
+    exMin = Math.round(exKcal / (4.5*3.5*w/200));
+  }else{
+    dailyIntake = Math.round(tdee * 0.9);
+    exKcal = 220; exMin = 30;
+    if(!(targetW < w)) comment = '当前目标体重不低于现体重，按维持体重的轻度热量安排给出参考值。';
+  }
+  return {bmr:Math.round(bmr), tdee:Math.round(tdee), days, dailyIntake, exKcal, exMin, comment};
+}
+function calcPlan(){ return computePlan(state.profile); }
+
+/* 取某个日期生效的目标方案（历史分段） */
+function planAt(date){
+  const hist = state.planHistory || [];
+  if(!hist.length) return null;
+  let found = null;
+  for(const h of hist){ if(h.from <= date) found = h; }
+  return found || hist[0];
+}
+
+/* =====================================================================
+ * 备份与恢复
+ * ===================================================================== */
 function exportData(){
-  const payload = { app:'dietWeightTracker', version:1, exportedAt:new Date().toISOString(), profile:state.profile, records:state.records, customFoods:state.customFoods, customExercises:state.customExercises };
+  const payload = { app:'dietWeightTracker', version:2, exportedAt:new Date().toISOString(),
+    profile:state.profile, records:state.records, customFoods:state.customFoods,
+    customExercises:state.customExercises, planHistory:state.planHistory };
   const blob = new Blob([JSON.stringify(payload,null,2)], {type:'application/json'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -376,10 +457,11 @@ function importData(file){
       const records = data.records || (data.data && data.data.records);
       if(!records || typeof records!=='object') throw new Error('不是有效的备份文件');
       state = normalize({
-        profile:data.profile || (data.data&&data.data.profile) || {},
+        profile: data.profile || (data.data&&data.data.profile) || {},
         records,
-        customFoods:data.customFoods || [],
-        customExercises:data.customExercises || []
+        customFoods: data.customFoods || [],
+        customExercises: data.customExercises || [],
+        planHistory: data.planHistory || []
       });
       save(); initSelects(); renderPlan(); renderToday(); renderCharts();
       alert('导入成功，记录已恢复');
@@ -387,74 +469,17 @@ function importData(file){
   };
   reader.readAsText(file);
 }
-function normalize(s){
-  if(!s.profile) s.profile = {};
-  s.records = s.records || {};
-  s.customFoods = Array.isArray(s.customFoods) ? s.customFoods : [];
-  s.customExercises = Array.isArray(s.customExercises) ? s.customExercises : [];
-  s.customFoods.forEach(f=>{ f.useCount=f.useCount||0; f.createdAt=f.createdAt||NOW(); f.lastUsed=f.lastUsed||f.createdAt; });
-  s.customExercises.forEach(f=>{ f.useCount=f.useCount||0; f.createdAt=f.createdAt||NOW(); f.lastUsed=f.lastUsed||f.createdAt; });
-  sortItems(s.customFoods); sortItems(s.customExercises);
-  return s;
-}
-function nextMonth(){ const d=new Date(); d.setMonth(d.getMonth()+1); return toStr(d); }
-function toStr(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
-function todayStr(){ return toStr(new Date()); }
-function dayRec(date){
-  if(!state.records[date]) state.records[date] = {weight:null, foods:[], exercises:[]};
-  return state.records[date];
-}
-function curWeight(){
-  if(state.profile.weight) return +state.profile.weight;
-  const dates = Object.keys(state.records).sort();
-  for(let i=dates.length-1;i>=0;i--){ if(state.records[dates[i]].weight) return state.records[dates[i]].weight; }
-  return 60;
-}
 
 /* =====================================================================
- * 目标计算（Mifflin-St Jeor + PAL）
+ * 下拉与库
  * ===================================================================== */
-function calcPlan(){
-  const p = state.profile;
-  const w=+p.weight, h=+p.height, a=+p.age;
-  if(!(w>0)||!(h>0)||!(a>0)) return null;
-  let bmr = 10*w + 6.25*h - 5*a + (p.gender==='male'?5:-161);
-  const pal = +p.pal || 1.375;
-  const tdee = bmr * pal;
-  const targetW = +p.targetWeight;
-  const today = new Date(), target = p.targetDate ? new Date(p.targetDate+'T00:00:00') : null;
-  const days = target ? Math.max(1, Math.round((target - today)/86400000)) : 30;
-  let dailyIntake = null, exKcal = null, exMin = null, comment = '';
-  if(targetW>0 && targetW < w){
-    const totalDeficit = (w - targetW) * 7700;
-    const dailyDeficit = totalDeficit / days;
-    let intake = tdee - dailyDeficit;
-    const floor = p.gender==='male' ? 1500 : 1200;
-    if(intake < floor){ intake = floor; comment = '目标偏紧：已为你设置安全摄入下限，建议放慢减重速度或增加运动，避免长期低于基础代谢。'; }
-    dailyIntake = Math.round(intake);
-    exKcal = Math.max(180, Math.round(dailyDeficit * 0.4));
-    const metModerate = 4.5;
-    exMin = Math.round(exKcal / (metModerate*3.5*w/200));
-  }else{
-    dailyIntake = Math.round(tdee * 0.9);
-    exKcal = 220;
-    exMin = 30;
-    if(!(targetW < w)) comment = '当前目标体重不低于现体重，按维持体重的轻度热量安排给出参考值。';
-  }
-  return {bmr:Math.round(bmr), tdee:Math.round(tdee), days, dailyIntake, exKcal, exMin, comment};
-}
-
-/* =====================================================================
- * 页面初始化：下拉框
- * ===================================================================== */
-/* 解析下拉项：自定义 c:idx / free-add custom */
 function resolveFood(val){
-  if(val==='custom') return null;
+  if(!val || val==='custom') return null;
   if(val.startsWith('c:')) return state.customFoods[+val.slice(2)];
   return null;
 }
 function resolveEx(val){
-  if(val==='custom') return null;
+  if(!val || val==='custom') return null;
   if(val.startsWith('c:')) return state.customExercises[+val.slice(2)];
   return null;
 }
@@ -462,35 +487,24 @@ function resolveEx(val){
 function syncCustomBoxes(){
   const fc = document.getElementById('food-select').value==='custom';
   document.getElementById('food-custom-box').classList.toggle('hidden',!fc);
-  document.getElementById('food-kcal-box').classList.toggle('hidden',!fc);
   const ec = document.getElementById('ex-select').value==='custom';
   document.getElementById('ex-custom-box').classList.toggle('hidden',!ec);
-  document.getElementById('ex-met-box').classList.toggle('hidden',!ec);
 }
 
 function upsertFood(name,kcal){
   const idx = state.customFoods.findIndex(x=>x.name.toLowerCase()===name.toLowerCase());
   const now = NOW();
-  if(idx>=0){
-    const f = state.customFoods[idx];
-    f.kcal = kcal; f.lastUsed = now;
-  }else{
-    state.customFoods.push({name,kcal,useCount:1,createdAt:now,lastUsed:now});
-  }
+  if(idx>=0){ const f=state.customFoods[idx]; f.kcal=kcal; f.lastUsed=now; }
+  else state.customFoods.push({name,kcal,useCount:1,createdAt:now,lastUsed:now});
   sortItems(state.customFoods);
 }
-function upsertEx(name,met){
+function upsertEx(name,kcalPerMin){
   const idx = state.customExercises.findIndex(x=>x.name.toLowerCase()===name.toLowerCase());
   const now = NOW();
-  if(idx>=0){
-    const f = state.customExercises[idx];
-    f.met = met; f.lastUsed = now;
-  }else{
-    state.customExercises.push({name,met,useCount:1,createdAt:now,lastUsed:now});
-  }
+  if(idx>=0){ const f=state.customExercises[idx]; f.kcalPerMin=kcalPerMin; f.lastUsed=now; }
+  else state.customExercises.push({name,kcalPerMin,useCount:1,createdAt:now,lastUsed:now});
   sortItems(state.customExercises);
 }
-/* 选中已有条目并记入当日记录时，累计使用次数、刷新最近使用时间并重排 */
 function touchFood(name){
   const f = state.customFoods.find(x=>x.name.toLowerCase()===name.toLowerCase());
   if(f){ f.useCount=(f.useCount||0)+1; f.lastUsed=NOW(); sortItems(state.customFoods); }
@@ -503,80 +517,92 @@ function touchEx(name){
 function renderCustomDb(){
   const fb = document.getElementById('food-custom-list');
   document.getElementById('food-custom-count').textContent = state.customFoods.length ? `（${state.customFoods.length} 项）` : '';
-  if(!state.customFoods.length){ fb.innerHTML = '<li class="empty">暂无自定义食物，新建后会保存在这里</li>'; }
+  if(!state.customFoods.length) fb.innerHTML = '<li class="empty">暂无食物，新建后会保存在这里</li>';
   else fb.innerHTML = state.customFoods.map((f,i)=>`
     <li>
       <span class="name">${escapeHtml(f.name)}</span>
       <span class="meta">${f.kcal} kcal/100g · 已用 ${f.useCount||0} 次</span>
-      <button class="btn btn-mini btn-danger" data-delfood="${i}">从库中删除</button>
+      <button class="btn btn-mini btn-danger" data-delfood="${i}">删除</button>
     </li>`).join('');
+
   const eb = document.getElementById('ex-custom-list');
   document.getElementById('ex-custom-count').textContent = state.customExercises.length ? `（${state.customExercises.length} 项）` : '';
-  if(!state.customExercises.length){ eb.innerHTML = '<li class="empty">暂无自定义运动，新建后会保存在这里</li>'; }
+  if(!state.customExercises.length) eb.innerHTML = '<li class="empty">暂无运动，新建后会保存在这里</li>';
   else eb.innerHTML = state.customExercises.map((f,i)=>`
     <li>
       <span class="name">${escapeHtml(f.name)}</span>
-      <span class="meta">MET ${f.met} · 已用 ${f.useCount||0} 次</span>
-      <button class="btn btn-mini btn-danger" data-delex="${i}">从库中删除</button>
+      <span class="meta">每分钟 ${(f.kcalPerMin||0).toFixed(1)} kcal · 已用 ${f.useCount||0} 次</span>
+      <button class="btn btn-mini btn-danger" data-delex="${i}">删除</button>
     </li>`).join('');
 }
 
 function initSelects(){
   const fs = document.getElementById('food-select');
-  const custom = state.customFoods.map((f,i)=>`<option value="c:${i}">${escapeHtml(f.name)}（${f.kcal} kcal/100g · ${f.useCount||0}次）</option>`).join('');
-  fs.innerHTML =
-    (custom?`<optgroup label="我的食物库（按使用次数排序）">${custom}</optgroup>`:'') +
-    `<option value="custom">＋ 新建自定义食物…</option>`;
+  const foods = state.customFoods.map((f,i)=>`<option value="c:${i}">${escapeHtml(f.name)}（${f.kcal} kcal/100g · ${f.useCount||0}次）</option>`).join('');
+  fs.innerHTML = (foods?`<optgroup label="我的食物库（按使用次数排序）">${foods}</optgroup>`:'')
+    + `<option value="custom">＋ 新建自定义食物…</option>`;
 
   const es = document.getElementById('ex-select');
-  const cEx = state.customExercises.map((f,i)=>`<option value="c:${i}">${escapeHtml(f.name)}（MET ${f.met} · ${f.useCount||0}次）</option>`).join('');
-  es.innerHTML =
-    (cEx?`<optgroup label="我的运动库（按使用次数排序）">${cEx}</optgroup>`:'') +
-    `<option value="custom">＋ 新建自定义运动…</option>`;
+  const exs = state.customExercises.map((f,i)=>`<option value="c:${i}">${escapeHtml(f.name)}（每分钟 ${(f.kcalPerMin||0).toFixed(1)} kcal · ${f.useCount||0}次）</option>`).join('');
+  es.innerHTML = (exs?`<optgroup label="我的运动库（按使用次数排序）">${exs}</optgroup>`:'')
+    + `<option value="custom">＋ 新建自定义运动…</option>`;
   syncCustomBoxes();
 }
 
 /* =====================================================================
- * 打卡页逻辑
+ * 当日汇总与渲染
  * ===================================================================== */
 let activeDate = todayStr();
 
-function totals(date){
+function dayTotals(date){
   const r = dayRec(date);
-  const intake = r.foods.reduce((s,x)=>s+x.kcal,0);
-  const ex = r.exercises.reduce((s,x)=>s+x.kcal,0);
-  return {intake, ex, weight:r.weight, foodCount:r.foods.length, exCount:r.exercises.length};
+  return {
+    intake: r.foods.reduce((s,x)=>s+x.kcal,0),
+    ex: r.exercises.reduce((s,x)=>s+x.kcal,0),
+    weight: r.weight,
+    foodCount: r.foods.length,
+    exCount: r.exercises.length
+  };
 }
 
 function renderToday(){
-  const r = dayRec(activeDate);
-  const t = totals(activeDate);
-  const plan = calcPlan();
+  const t = dayTotals(activeDate);
+  const plan = planAt(activeDate) || calcPlan();
 
   document.getElementById('stat-intake').innerHTML = `${Math.round(t.intake)}<small>kcal</small>`;
   document.getElementById('stat-exercise').innerHTML = `${Math.round(t.ex)}<small>kcal</small>`;
   document.getElementById('stat-weight').innerHTML = (t.weight!=null ? `${t.weight}<small>kg</small>` : '—<small>kg</small>');
   document.getElementById('stat-net').innerHTML = `${Math.round(t.intake - t.ex)}<small>kcal</small>`;
 
+  const noteEl = document.getElementById('today-plan-note');
+
   if(plan){
+    const surplus = Math.max(0, Math.round(t.intake - plan.dailyIntake));
+    const exTarget = plan.exKcal + surplus;
+
     document.getElementById('stat-intake-sub').textContent = `目标 ≤ ${plan.dailyIntake} kcal`;
-    document.getElementById('stat-exercise-sub').textContent = `目标 ≥ ${plan.exKcal} kcal`;
-    // 徽标
+    document.getElementById('stat-exercise-sub').textContent = surplus>0
+      ? `目标 ≥ ${exTarget} kcal（含补差 ${surplus}）`
+      : `目标 ≥ ${plan.exKcal} kcal`;
+
     setBadge('badge-intake', t.foodCount? t.intake <= plan.dailyIntake : null,
       t.foodCount? (t.intake <= plan.dailyIntake ? '摄入达标' : '摄入超标') : '尚未记录饮食');
-    setBadge('badge-exercise', t.exCount? t.ex >= plan.exKcal : null,
-      t.exCount? (t.ex >= plan.exKcal ? '运动达标' : '运动不足') : '尚未记录运动');
+    setBadge('badge-exercise', t.exCount? t.ex >= exTarget : null,
+      t.exCount? (t.ex >= exTarget ? '运动达标' : '运动不足') : '尚未记录运动');
+
+    noteEl.textContent = surplus>0
+      ? `本日摄入超出目标 ${surplus} kcal，已计入运动目标：需消耗 ≥ ${exTarget} kcal。`
+      : `本日目标：摄入 ≤ ${plan.dailyIntake} kcal，运动 ≥ ${plan.exKcal} kcal（约 ${plan.exMin} 分钟中等强度）。`;
   }else{
     document.getElementById('stat-intake-sub').textContent = '目标 —（先去目标计划页）';
     document.getElementById('stat-exercise-sub').textContent = '目标 —';
     setBadge('badge-intake', null, '未设置目标');
     setBadge('badge-exercise', null, '未设置目标');
+    noteEl.textContent = '';
   }
 
-  // 体重徽标
   if(t.weight!=null){
-    const dates = Object.keys(state.records).sort();
-    const prev = dates.slice(0,-1).reverse().find(d=>state.records[d].weight!=null);
+    const prev = Object.keys(state.records).filter(d=>d<activeDate && state.records[d].weight!=null).sort().pop();
     if(prev){
       const diff = +(t.weight - state.records[prev].weight).toFixed(1);
       document.getElementById('stat-weight-sub').textContent = `较上次 ${diff>0?'+':''}${diff} kg`;
@@ -615,7 +641,7 @@ function renderExList(){
   box.innerHTML = r.exercises.map((f,i)=>`
     <li>
       <span class="name">${escapeHtml(f.name)}</span>
-      <span class="meta">${f.minutes} 分钟 · MET ${f.met}</span>
+      <span class="meta">${f.minutes} 分钟${f.kcalPerMin?` · 每分钟 ${(+f.kcalPerMin).toFixed(1)} kcal`:''}</span>
       <span class="kcal">${Math.round(f.kcal)} kcal</span>
       <button class="btn btn-mini btn-danger" data-ex="${i}">删除</button>
     </li>`).join('');
@@ -627,32 +653,45 @@ function foodKcalPreview(){
   const box = document.getElementById('food-preview');
   if(sel==='custom'){
     const k = +document.getElementById('food-custom-kcal').value;
-    if(grams>0 && k>0) box.textContent = `预计 ${Math.round(k*grams/100)} kcal`; else box.textContent = '填写重量与每100g热量后自动计算';
+    if(grams>0 && k>0) box.textContent = `预计 ${Math.round(k*grams/100)} kcal`;
+    else box.textContent = '填写名称、每100g热量和本次重量后自动计算';
     return;
   }
   const f = resolveFood(sel);
-  if(!f) return;
-  if(grams>0) box.textContent = `预计 ${Math.round(f.kcal*grams/100)} kcal`; else box.textContent = `${f.name} 约 ${f.kcal} kcal/100g`;
+  if(!f){ box.textContent = '请先新建食物'; return; }
+  if(grams>0) box.textContent = `预计 ${Math.round(f.kcal*grams/100)} kcal（${f.name} ${f.kcal} kcal/100g）`;
+  else box.textContent = `${f.name} 约 ${f.kcal} kcal/100g`;
 }
+
 function exKcalPreview(){
   const sel = document.getElementById('ex-select').value;
   const min = +document.getElementById('ex-minutes').value;
-  const w = curWeight();
   const box = document.getElementById('ex-preview');
-  let met;
-  if(sel==='custom'){ met = +document.getElementById('ex-custom-met').value || 5; }
-  else{ const f = resolveEx(sel); if(!f) return; met = f.met; }
-  if(min>0) box.textContent = `预计 ${Math.round(met*3.5*w/200*min)} kcal（按 ${w} kg 体重）`;
-  else box.textContent = '填写时长后按当前体重自动估算';
+  let perMin;
+  if(sel==='custom'){
+    const bm = +document.getElementById('ex-custom-base-min').value;
+    const bk = +document.getElementById('ex-custom-base-kcal').value;
+    if(bm>0 && bk>0) perMin = bk/bm;
+    else { box.textContent = '填写运动名、基准时长和该时长消耗后自动计算'; return; }
+  }else{
+    const f = resolveEx(sel);
+    if(!f){ box.textContent = '请先新建运动'; return; }
+    perMin = +f.kcalPerMin || 0;
+  }
+  if(min>0) box.textContent = `预计消耗 ${Math.round(perMin*min)} kcal（本次 ${min} 分钟）`;
+  else box.textContent = '填写本次时长后自动计算总消耗';
 }
 
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
-/* ---- 事件绑定 ---- */
+/* =====================================================================
+ * 事件绑定
+ * ===================================================================== */
 function bindEvents(){
   document.getElementById('log-date').value = activeDate;
   document.getElementById('log-date').addEventListener('change', e=>{
     activeDate = e.target.value || todayStr();
+    document.getElementById('log-weight').value = dayRec(activeDate).weight ?? '';
     renderToday();
   });
 
@@ -660,8 +699,8 @@ function bindEvents(){
     const v = +document.getElementById('log-weight').value;
     if(!(v>0)){ alert('请输入有效体重'); return; }
     dayRec(activeDate).weight = +v.toFixed(1);
-    state.profile.weight = state.profile.weight || v;
-    save(); renderToday();
+    if(!state.profile.weight) state.profile.weight = +v.toFixed(1);
+    save(); renderToday(); renderCharts();
   });
 
   document.getElementById('food-select').addEventListener('change', ()=>{ syncCustomBoxes(); foodKcalPreview(); });
@@ -674,57 +713,67 @@ function bindEvents(){
     if(!(grams>0)){ alert('请输入食物重量（g）'); return; }
     let name, kper100;
     if(sel==='custom'){
-      name = document.getElementById('food-custom-name').value.trim() || '自定义食物';
+      name = document.getElementById('food-custom-name').value.trim();
       kper100 = +document.getElementById('food-custom-kcal').value;
-      if(!(kper100>=0)){ alert('请输入每100g热量'); return; }
-      upsertFood(name, kper100);   // 存入我的食物库，下次可直接选择
+      if(!name){ alert('请输入自定义食物名'); return; }
+      if(!(kper100>0)){ alert('请输入每100g热量'); return; }
+      upsertFood(name, kper100);
     }else{
       const f = resolveFood(sel); if(!f) return;
       name = f.name; kper100 = f.kcal;
-      touchFood(name);             // 已有条目：使用次数 +1 并按频次重排
+      touchFood(name);
     }
     dayRec(activeDate).foods.push({name, grams, kcalPer100:kper100, kcal:kper100*grams/100});
-    save(); initSelects(); renderToday();
+    save(); initSelects(); renderToday(); renderCharts();
     document.getElementById('food-grams').value='';
-    if(sel==='custom'){ document.getElementById('food-custom-name').value=''; document.getElementById('food-custom-kcal').value=''; }
+    if(sel==='custom'){
+      document.getElementById('food-custom-name').value='';
+      document.getElementById('food-custom-kcal').value='';
+    }
   });
 
   document.getElementById('ex-select').addEventListener('change', ()=>{ syncCustomBoxes(); exKcalPreview(); });
   document.getElementById('ex-minutes').addEventListener('input', exKcalPreview);
-  document.getElementById('ex-custom-met').addEventListener('input', exKcalPreview);
+  document.getElementById('ex-custom-base-min').addEventListener('input', exKcalPreview);
+  document.getElementById('ex-custom-base-kcal').addEventListener('input', exKcalPreview);
 
   document.getElementById('btn-add-ex').addEventListener('click', ()=>{
     const sel = document.getElementById('ex-select').value;
     const min = +document.getElementById('ex-minutes').value;
-    if(!(min>0)){ alert('请输入运动时长（分钟）'); return; }
-    let name, met;
+    if(!(min>0)){ alert('请输入本次运动时长（分钟）'); return; }
+    let name, perMin;
     if(sel==='custom'){
-      name = document.getElementById('ex-custom-name').value.trim() || '自定义运动';
-      met = +document.getElementById('ex-custom-met').value || 5;
-      upsertEx(name, met);   // 存入我的运动库，下次可直接选择
+      name = document.getElementById('ex-custom-name').value.trim();
+      const bm = +document.getElementById('ex-custom-base-min').value;
+      const bk = +document.getElementById('ex-custom-base-kcal').value;
+      if(!name){ alert('请输入自定义运动名'); return; }
+      if(!(bm>0) || !(bk>0)){ alert('请输入基准时长和该时长消耗的热量'); return; }
+      perMin = bk / bm;
+      upsertEx(name, perMin);
     }else{
       const f = resolveEx(sel); if(!f) return;
-      name = f.name; met = f.met;
-      touchEx(name);          // 已有条目：使用次数 +1 并按频次重排
+      name = f.name; perMin = +f.kcalPerMin || 0;
+      touchEx(name);
     }
-    const w = curWeight();
-    const kcal = met*3.5*w/200*min;
-    dayRec(activeDate).exercises.push({name, minutes:min, met, kcal});
-    save(); initSelects(); renderToday();
+    dayRec(activeDate).exercises.push({name, minutes:min, kcalPerMin:perMin, kcal:perMin*min});
+    save(); initSelects(); renderToday(); renderCharts();
     document.getElementById('ex-minutes').value='';
-    if(sel==='custom'){ document.getElementById('ex-custom-name').value=''; document.getElementById('ex-custom-met').value=''; }
+    if(sel==='custom'){
+      document.getElementById('ex-custom-name').value='';
+      document.getElementById('ex-custom-base-min').value='';
+      document.getElementById('ex-custom-base-kcal').value='';
+    }
   });
 
   document.getElementById('food-list').addEventListener('click', e=>{
     const i = e.target.dataset.food;
-    if(i!=null){ dayRec(activeDate).foods.splice(+i,1); save(); renderToday(); }
+    if(i!=null){ dayRec(activeDate).foods.splice(+i,1); save(); renderToday(); renderCharts(); }
   });
   document.getElementById('ex-list').addEventListener('click', e=>{
     const i = e.target.dataset.ex;
-    if(i!=null){ dayRec(activeDate).exercises.splice(+i,1); save(); renderToday(); }
+    if(i!=null){ dayRec(activeDate).exercises.splice(+i,1); save(); renderToday(); renderCharts(); }
   });
 
-  // 自定义库折叠展开
   document.getElementById('food-custom-toggle').addEventListener('click', ()=>{
     document.getElementById('food-custom-mgr').classList.toggle('collapsed');
   });
@@ -732,21 +781,16 @@ function bindEvents(){
     document.getElementById('ex-custom-mgr').classList.toggle('collapsed');
   });
 
-  // 自定义库删除：只删库内条目，已记录的历史数据保留当时快照
   document.getElementById('food-custom-list').addEventListener('click', e=>{
     const i = e.target.dataset.delfood;
-    if(i!=null){
-      if(confirm('删除该自定义食物？已记录的历史饮食不会受影响。')){
-        state.customFoods.splice(+i,1); save(); initSelects(); renderToday();
-      }
+    if(i!=null && confirm('删除该食物？已记录的历史饮食不会受影响。')){
+      state.customFoods.splice(+i,1); save(); initSelects(); renderToday();
     }
   });
   document.getElementById('ex-custom-list').addEventListener('click', e=>{
     const i = e.target.dataset.delex;
-    if(i!=null){
-      if(confirm('删除该自定义运动？已记录的历史运动不会受影响。')){
-        state.customExercises.splice(+i,1); save(); initSelects(); renderToday();
-      }
+    if(i!=null && confirm('删除该运动？已记录的历史运动不会受影响。')){
+      state.customExercises.splice(+i,1); save(); initSelects(); renderToday();
     }
   });
 
@@ -758,7 +802,7 @@ function bindEvents(){
     e.target.value = '';
   });
 
-  // 计划保存
+  // 保存计划：只新增/更新“今天生效”的目标快照，不改动任何历史记录
   document.getElementById('btn-save-plan').addEventListener('click', ()=>{
     state.profile = {
       gender: document.getElementById('p-gender').value,
@@ -769,10 +813,18 @@ function bindEvents(){
       targetDate: document.getElementById('p-target-date').value,
       pal: +document.getElementById('p-pal').value
     };
+    const snap = calcPlan();
+    if(snap){
+      snap.from = todayStr();
+      const list = state.planHistory;
+      const idx = list.findIndex(x=>x.from === snap.from);
+      if(idx>=0) list[idx] = Object.assign(list[idx], snap);
+      else list.push(snap);
+      list.sort((a,b)=> a.from < b.from ? -1 : a.from > b.from ? 1 : 0);
+    }
     save(); renderPlan(); renderToday(); renderCharts();
   });
 
-  // 导航
   document.querySelectorAll('.nav-in button').forEach(btn=>{
     btn.addEventListener('click', ()=>{
       document.querySelectorAll('.nav-in button').forEach(b=>b.classList.remove('active'));
@@ -812,26 +864,75 @@ function renderPlan(){
 }
 
 /* =====================================================================
- * 图表
+ * 图表：横坐标逐日连续；目标线按计划历史分段
  * ===================================================================== */
 const charts = {};
-function series(){
-  const dates = Object.keys(state.records).sort();
-  const rows = dates.map(d=>{
-    const r = state.records[d];
-    return {
-      date:d,
-      weight:r.weight,
-      intake:Math.round(r.foods.reduce((s,x)=>s+x.kcal,0)),
-      ex:Math.round(r.exercises.reduce((s,x)=>s+x.kcal,0))
-    };
-  });
+
+function dayRows(){
+  const recs = state.records;
+  const hasData = d=>{
+    const r = recs[d];
+    return r && (r.weight!=null || (r.foods&&r.foods.length) || (r.exercises&&r.exercises.length));
+  };
+  const ds = Object.keys(recs).filter(hasData).sort();
+  if(!ds.length) return [];
+  const start = new Date(ds[0]+'T00:00:00');
+  const today = new Date(todayStr()+'T00:00:00');
+  const last = new Date(ds[ds.length-1]+'T00:00:00');
+  const end = last.getTime() >= today.getTime() ? last : today;
+  const rows = [];
+  for(let d=new Date(start); d.getTime()<=end.getTime(); d.setDate(d.getDate()+1)){
+    const key = toStr(d);
+    const r = recs[key];
+    const intake = (r && r.foods.length)? Math.round(r.foods.reduce((s,x)=>s+x.kcal,0)) : null;
+    const ex = (r && r.exercises.length)? Math.round(r.exercises.reduce((s,x)=>s+x.kcal,0)) : null;
+    const p = planAt(key);
+    const targetIntake = p? p.dailyIntake : null;
+    const surplus = (intake!=null && targetIntake!=null)? Math.max(0, intake-targetIntake) : 0;
+    const targetEx = p? Math.round(p.exKcal + surplus) : null;
+    rows.push({
+      date:key,
+      weight:(r && r.weight!=null)? r.weight : null,
+      intake, ex, targetIntake, targetEx,
+      planFrom: p? p.from : ''
+    });
+  }
   return rows;
 }
+
+/* 按计划段拆成多条同色线段，段与段之间互不连线 */
+function segmentedTarget(rows, field, label, color){
+  const hist = (state.planHistory||[]).slice().sort((a,b)=> a.from<b.from?-1:a.from>b.from?1:0);
+  if(!hist.length) return [];
+  const out = [];
+  hist.forEach((h,i)=>{
+    const next = hist[i+1] ? hist[i+1].from : null;
+    const data = rows.map(r=>{
+      if(r.date < h.from) return null;
+      if(next && r.date >= next) return null;
+      return r[field];
+    });
+    if(data.some(v=>v!=null)){
+      out.push({
+        label: out.length? '_'+label : label,
+        data,
+        borderColor: color,
+        borderDash:[6,4],
+        borderWidth:2,
+        pointRadius:0,
+        fill:false,
+        tension:0,
+        stepped:false,
+        spanGaps:false
+      });
+    }
+  });
+  return out;
+}
+
 function renderCharts(){
-  if(!window.Chart){ return; }
-  const rows = series();
-  const plan = calcPlan();
+  if(!window.Chart) return;
+  const rows = dayRows();
   const labels = rows.map(r=>r.date.slice(5));
 
   charts.weight = new Chart(resetCanvas('chart-weight'), {
@@ -840,27 +941,34 @@ function renderCharts(){
       label:'体重 kg', data:rows.map(r=>r.weight), borderColor:'#1f7a5c',
       backgroundColor:'rgba(31,122,92,.12)', fill:true, tension:.3, spanGaps:true, pointRadius:4
     }]},
-    options:baseOpts('kg')
+    options:baseOpts('kg', rows.length)
   });
+
+  const intakeSets = [{
+    label:'摄入 kcal', data:rows.map(r=>r.intake), borderColor:'#b0600c', borderWidth:2,
+    backgroundColor:'rgba(176,96,12,.1)', tension:.25, spanGaps:true,
+    pointRadius:4, pointBackgroundColor:'#b0600c', pointBorderColor:'#fff', pointBorderWidth:1.5, pointHoverRadius:6
+  }].concat(segmentedTarget(rows,'targetIntake','摄入目标','#c0392b'));
 
   charts.intake = new Chart(resetCanvas('chart-intake'), {
     type:'line',
-    data:{labels, datasets:[
-      {label:'摄入 kcal', data:rows.map(r=>r.intake), borderColor:'#b0600c', backgroundColor:'rgba(176,96,12,.1)', tension:.3, pointRadius:4},
-      {label:'摄入目标', data:rows.map(()=>plan?plan.dailyIntake:null), borderColor:'#c0392b', borderDash:[6,4], pointRadius:0, fill:false}
-    ]},
-    options:baseOpts('kcal')
+    data:{labels, datasets:intakeSets},
+    options:baseOpts('kcal', rows.length)
   });
+
+  const exSets = [{
+    label:'运动消耗 kcal', data:rows.map(r=>r.ex), borderColor:'#2f6db0', borderWidth:2,
+    backgroundColor:'rgba(47,109,176,.12)', fill:true, tension:.25, spanGaps:true,
+    pointRadius:4, pointBackgroundColor:'#2f6db0', pointBorderColor:'#fff', pointBorderWidth:1.5, pointHoverRadius:6
+  }].concat(segmentedTarget(rows,'targetEx','运动目标','#d98c00'));
 
   charts.exercise = new Chart(resetCanvas('chart-exercise'), {
     type:'line',
-    data:{labels, datasets:[
-      {label:'运动消耗 kcal', data:rows.map(r=>r.ex), borderColor:'#2f6db0', backgroundColor:'rgba(47,109,176,.12)', fill:true, tension:.3, pointRadius:4},
-      {label:'运动目标', data:rows.map(()=>plan?plan.exKcal:null), borderColor:'#d98c00', borderDash:[6,4], pointRadius:0, fill:false}
-    ]},
-    options:baseOpts('kcal')
+    data:{labels, datasets:exSets},
+    options:baseOpts('kcal', rows.length)
   });
 }
+
 function resetCanvas(id){
   const old = document.getElementById(id);
   const existing = window.Chart && Chart.getChart ? Chart.getChart(old) : null;
@@ -870,10 +978,25 @@ function resetCanvas(id){
   old.replaceWith(c);
   return c;
 }
-function baseOpts(unit){
-  return {responsive:true, maintainAspectRatio:false,
-    plugins:{legend:{labels:{font:{size:12}}}},
-    scales:{y:{title:{display:true,text:unit}}, x:{ticks:{maxRotation:0}}}};
+function baseOpts(unit, dayCount){
+  return {
+    responsive:true, maintainAspectRatio:false,
+    interaction:{mode:'index', intersect:false},
+    plugins:{
+      legend:{labels:{
+        font:{size:12},
+        filter:(item)=> !String(item.text).startsWith('_')
+      }},
+      tooltip:{callbacks:{
+        title:(items)=> items.length? '日期 '+items[0].label : '',
+        label:(item)=> `${String(item.dataset.label).replace(/^_/,'')}: ${item.formattedValue}`
+      }}
+    },
+    scales:{
+      y:{title:{display:true,text:unit}, beginAtZero:false},
+      x:{title:{display:true,text:'日期'}, ticks:{maxRotation:0, autoSkip:true, maxTicksLimit: dayCount<=16?16:12}}
+    }
+  };
 }
 
 /* =====================================================================
@@ -881,9 +1004,9 @@ function baseOpts(unit){
  * ===================================================================== */
 initSelects();
 bindEvents();
+document.getElementById('log-weight').value = dayRec(activeDate).weight ?? '';
 renderPlan();
 renderToday();
 </script>
 </body>
 </html>
-<!-- （注：内容由AI生成） -->
